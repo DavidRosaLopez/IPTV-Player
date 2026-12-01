@@ -2,7 +2,7 @@
 
 Aplicacion IPTV nativa para Samsung Smart TV basada en Tizen, pensada para navegar listas de TV en vivo, VOD y series desde un solo panel optimizado para control remoto.
 
-![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen%209-1428A0?style=flat-square&logo=samsung)
+![Samsung Tizen](https://img.shields.io/badge/Samsung-Tizen%207%2B%20%2F%20One%20UI-1428A0?style=flat-square&logo=samsung)
 ![Plataforma](https://img.shields.io/badge/Plataforma-Smart%20TV-black?style=flat-square)
 ![Licencia](https://img.shields.io/badge/Licencia-MIT-green?style=flat-square)
 
@@ -28,7 +28,11 @@ IPTV-Player/
 |-- index.html
 |-- css/
 |   |-- main.css
-|   `-- components.css
+|   |-- components.css
+|   `-- fonts/
+|       |-- inter.css
+|       |-- material-symbols.css
+|       `-- *.woff2
 |-- img/
 |   `-- logo.png
 |-- js/
@@ -58,12 +62,15 @@ IPTV-Player/
 |   `-- services/
 |       |-- channels-input-controller.js
 |       |-- focus-controller.js
+|       |-- group-counts.js
 |       |-- list-loader.js
 |       |-- playlist-service.js
 |       |-- storage-cache.js
+|       |-- storage-json.js
 |       |-- storage-prefs.js
 |       |-- storage-progress.js
 |       |-- tab-data-loader.js
+|       |-- tab-view-controller.js
 |       |-- view-renderer.js
 |       `-- view-state.js
 |-- scripts/
@@ -114,14 +121,17 @@ IPTV-Player/
 
 - Cache local de listas y contenido mediante IndexedDB.
 - Carga y cache bajo demanda de VOD/Series al seleccionar su pestaña.
-- Listado virtual para catalogos grandes.
-- Cola de imagenes con concurrencia limitada y pausa breve de logos durante navegacion rapida por mando.
+- Fuentes `Inter` y `Material Symbols Rounded` empaquetadas localmente en `css/fonts/` (sin latencia externa al arrancar).
+- Listado virtual (`VirtualList`) con reciclaje ligero de nodos, sincronizacion de scroll/render en el mismo frame y decodificacion asincrona (`decode()`).
+- Cola de imagenes (`ImageQueue`) con concurrencia limitada y pausa breve durante el scroll tanto en canales como en carátulas de VOD/Series.
+- Parseo M3U en Web Worker (`m3u-worker.js`) con transferencia directa por *Structured Clone* sin `JSON.stringify`/`JSON.parse` masivo.
 - Busqueda con indice normalizado y debounce.
-- **Micro-pausas asíncronas (yielding) en la inicialización de listas masivas para no congelar la UI de Tizen**.
-- Transiciones CSS aceleradas por GPU (transform y opacity) sin reflows para asegurar 60 FPS en el OSD.
-- Reintentos automáticos en reproduccion.
+- Micro-pausas asincronas (yielding) en la inicializacion de listas masivas para no congelar la UI de Tizen.
+- Aislamiento CSS (`contain: strict` / `layout style paint`), transiciones GPU solo sobre `transform` y sin `backdrop-filter` sobre el plano hardware de `AVPlay`.
+- Reintentos automaticos en reproduccion y watchdog de congelacion (`freezeWatchdog` de 5 s) para directos.
 - PiP con retardo configurable para evitar reinicios de AVPlay al moverse rapido por la lista.
 - Persistencia de progreso para VOD y series.
+- Compatible con Samsung Smart TV desde Tizen 7.0 hasta Tizen 9.0 / One UI (`required_version="7.0"`).
 
 ## Ajustes para TV
 
