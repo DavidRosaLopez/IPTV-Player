@@ -30,13 +30,29 @@ files:
   - README.md
   - css/components.css
   - css/main.css
+  - css/fonts/inter.css
+  - css/fonts/inter-1.woff2
+  - css/fonts/inter-2.woff2
+  - css/fonts/inter-3.woff2
+  - css/fonts/inter-4.woff2
+  - css/fonts/inter-5.woff2
+  - css/fonts/inter-6.woff2
+  - css/fonts/inter-7.woff2
+  - css/fonts/material-symbols.css
+  - css/fonts/material-symbols-1.woff2
   - img/logo.png
   - index.html
   - js/app.js
+  - js/config.js
+  - js/countries.js
+  - js/device-profile.js
   - js/epg.js
+  - js/eventBus.js
   - js/favorites.js
+  - js/info-popup.js
   - js/keyHandler.js
   - js/m3u-worker.js
+  - js/player-osd.js
   - js/player.js
   - js/playlist.js
   - js/router.js
@@ -47,6 +63,21 @@ files:
   - js/view-channels.js
   - js/view-setup.js
   - js/virtual-list.js
+  - js/vod-osd.js
+  - js/watching.js
+  - js/services/channels-input-controller.js
+  - js/services/focus-controller.js
+  - js/services/group-counts.js
+  - js/services/list-loader.js
+  - js/services/playlist-service.js
+  - js/services/storage-cache.js
+  - js/services/storage-json.js
+  - js/services/storage-prefs.js
+  - js/services/storage-progress.js
+  - js/services/tab-data-loader.js
+  - js/services/tab-view-controller.js
+  - js/services/view-renderer.js
+  - js/services/view-state.js
 
 # list of files to exclude based on the matched patterns
 excludes:

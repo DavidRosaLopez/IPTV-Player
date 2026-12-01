@@ -89,7 +89,7 @@ export const Player = (() => {
       try { webapis.avplay.setStreamingProperty('ADAPTIVE_INFO', adaptive); } catch (e) { }
     }
 
-    try { webapis.avplay.setStreamingProperty('USER_AGENT', 'Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36'); } catch (e) { }
+    try { webapis.avplay.setStreamingProperty('USER_AGENT', 'Mozilla/5.0 (SMART-TV; Linux; Tizen 9.0) AppleWebKit/537.36'); } catch (e) { }
     if (mode.isLive) {
       try { webapis.avplay.setStreamingProperty('IS_LIVE', 'true'); } catch (e) { }
     }
