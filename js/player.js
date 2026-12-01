@@ -191,21 +191,18 @@ export const Player = (() => {
     if (_mode === 'PIP' && _current && _current.id === ch.id && ch.type !== 'vod' && ch.type !== 'series' && typeof webapis !== 'undefined') {
       let avState = 'NONE';
       try { avState = webapis.avplay.getState(); } catch (e) { }
-      if (avState === 'PLAYING' || avState === 'READY' || avState === 'PAUSED') {
+      if (avState === 'PLAYING') {
         _pipSeq++;
         _clearTimers(['preview', 'pipDelay']);
         const playSeq = ++_playSeq;
         _current = ch;
         try { _attachFullscreenListener(playSeq); } catch (e) { }
-        if (avState === 'PAUSED' || avState === 'READY') {
-          try { webapis.avplay.play(); } catch (e) { }
-        }
         expandToFullscreen();
         Router.showView('player');
         if (typeof PlayerOSD !== 'undefined') PlayerOSD.show(_current);
         const errEl = document.getElementById('player-error');
         if (errEl) errEl.classList.add('hidden');
-        _setState(avState === 'PLAYING' ? 'PLAYING' : 'BUFFERING');
+        _setState('PLAYING');
         _showVideoLayerAfterLayout();
         return;
       }
@@ -308,8 +305,6 @@ export const Player = (() => {
         vl.style.top = rect.y + 'px';
         vl.style.width = rect.width + 'px';
         vl.style.height = rect.height + 'px';
-        vl.style.visibility = 'visible';
-        vl.style.opacity = '1';
       }
       const mode = _getStreamMode();
       const _isUHD = mode.is4K || mode.is8K || mode.isHEVC || mode.isRaw;
@@ -323,8 +318,6 @@ export const Player = (() => {
         vl.style.top = rect.y + 'px';
         vl.style.width = rect.width + 'px';
         vl.style.height = rect.height + 'px';
-        vl.style.visibility = 'visible';
-        vl.style.opacity = '1';
       }
       try { webapis.avplay.setDisplayMethod('PLAYER_DISPLAY_MODE_FULL_SCREEN'); } catch (e) { }
       try { webapis.avplay.setDisplayRect(rect.x, rect.y, rect.width, rect.height); } catch (e) { }
@@ -536,9 +529,14 @@ export const Player = (() => {
         vl.style.visibility = 'hidden';
         vl.style.opacity = '0';
       }
-      const s = webapis.avplay.getState();
-      if (s !== 'NONE' && s !== 'IDLE') webapis.avplay.stop();
-      if (s !== 'NONE') webapis.avplay.close();
+      let s = 'NONE';
+      try { s = webapis.avplay.getState(); } catch (e) { }
+      if (s !== 'NONE' && s !== 'IDLE') {
+        try { webapis.avplay.stop(); } catch (e) { }
+      }
+      if (s !== 'NONE') {
+        try { webapis.avplay.close(); } catch (e) { }
+      }
     } catch (e) { }
   }
 
