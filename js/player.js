@@ -30,8 +30,11 @@ export const Player = (() => {
     playDelay: null,
     pipDelay: null,
     liveRestart: null,
-    resumeSeek: null
+    resumeSeek: null,
+    bufferStall: null,
+    freezeWatchdog: null
   };
+  let _lastPlayTime = -1;
   let _wasPlayingOnHide = false;
   let _retryCount = 0;      // declarado explícitamente (evita fuga al scope global)
   let _videoLayerEl = null;   // referencia cacheada a #video-layer
@@ -151,12 +154,27 @@ export const Player = (() => {
   }
 
   // ——— PLAY (pantalla completa) ————————————————————————————
+  function _armFreezeWatchdog(playSeq) {
+    if (_mode !== 'FULLSCREEN' || !_current || _current.type === 'vod' || _current.type === 'series') return;
+    _setTimer('freezeWatchdog', () => {
+      if (playSeq === _playSeq && _mode === 'FULLSCREEN' && _state !== 'PAUSED' && _state !== 'IDLE' && _state !== 'ERROR' && _current) {
+        console.warn('Playback freeze detectado (sin avance de tiempo), recuperando...', _current?.name);
+        _handleError('PLAYBACK_FROZEN');
+      }
+    }, 5000);
+  }
+
   function _attachFullscreenListener(playSeq) {
     webapis.avplay.setListener({
       onbufferingstart: () => { if (playSeq === _playSeq) { _onBufferingStart(); } },
-      onbufferingcomplete: () => { if (playSeq === _playSeq) { _onBufferingComplete(); } },
-      oncurrentplaytime: () => {
-        if (playSeq === _playSeq && _state === 'BUFFERING') {
+      onbufferingcomplete: () => { if (playSeq === _playSeq) { _onBufferingComplete(); _armFreezeWatchdog(playSeq); } },
+      oncurrentplaytime: (ms) => {
+        if (playSeq !== _playSeq) return;
+        if (typeof ms === 'number' && ms !== _lastPlayTime) {
+          _lastPlayTime = ms;
+          _armFreezeWatchdog(playSeq);
+        }
+        if (_state === 'BUFFERING') {
           _clearTimer('bufferStall');
           _setState('PLAYING');
           _retryCount = 0;
@@ -186,27 +204,6 @@ export const Player = (() => {
   function play(ch) {
     if (!ch || !ch.url) return;
     if (_current && _current.id !== ch.id) _retryCount = 0;
-
-    // Promoción instantánea PiP → Fullscreen si el mismo canal ya está sonando en PiP
-    if (_mode === 'PIP' && _current && _current.id === ch.id && ch.type !== 'vod' && ch.type !== 'series' && typeof webapis !== 'undefined') {
-      let avState = 'NONE';
-      try { avState = webapis.avplay.getState(); } catch (e) { }
-      if (avState === 'PLAYING') {
-        _pipSeq++;
-        _clearTimers(['preview', 'pipDelay']);
-        const playSeq = ++_playSeq;
-        _current = ch;
-        try { _attachFullscreenListener(playSeq); } catch (e) { }
-        expandToFullscreen();
-        Router.showView('player');
-        if (typeof PlayerOSD !== 'undefined') PlayerOSD.show(_current);
-        const errEl = document.getElementById('player-error');
-        if (errEl) errEl.classList.add('hidden');
-        _setState('PLAYING');
-        _showVideoLayerAfterLayout();
-        return;
-      }
-    }
 
     _clearTimer('preview');
     _safeStop();
@@ -268,7 +265,9 @@ export const Player = (() => {
             if (playSeq !== _playSeq) return;
             try {
               _applyDisplayRect();
+              _lastPlayTime = -1;
               webapis.avplay.play();
+              _armFreezeWatchdog(playSeq);
                             // Mostrar la capa de vídeo al arrancar el stream para evitar pantalla negra
               // si el stream no emite eventos de buffering convencionales (común en directos MPEG-TS)
               if (_mode === 'FULLSCREEN') _showVideoLayerAfterLayout();
@@ -519,7 +518,8 @@ export const Player = (() => {
     // Invalida callbacks pendientes de prepareAsync/listeners de la sesión anterior.
     _playSeq++;
     _pipSeq++;
-    _clearTimers(['retry', 'error', 'playDelay', 'pipDelay', 'liveRestart', 'resumeSeek', 'bufferStall']);
+    _lastPlayTime = -1;
+    _clearTimers(['retry', 'error', 'playDelay', 'pipDelay', 'liveRestart', 'resumeSeek', 'bufferStall', 'freezeWatchdog']);
     try {
       const vl = _videoLayerEl || document.getElementById('video-layer');
       if (vl) {
