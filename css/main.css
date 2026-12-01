@@ -72,7 +72,7 @@ html, body {
 .focused:not(.channel-card), button:focus, input:focus {
   box-shadow: var(--focus-ring);
   transform: scale(1.05) translate3d(0,0,0);
-  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.25, 1), box-shadow 0.14s ease, background 0.14s ease;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.25, 1);
   will-change: transform;
 }
 
@@ -492,7 +492,7 @@ html, body {
   cursor: pointer;
   border-left: 3px solid transparent;
   box-sizing: border-box;
-  transition: opacity 0.15s, background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition: opacity 0.15s, color 0.15s;
   font-size: 18px;
   color: var(--text-sec);
 }
@@ -643,6 +643,7 @@ html, body {
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   align-content: start;
+  contain: strict;
 }
 .channel-grid.hidden { display: none !important; }
 
@@ -655,9 +656,9 @@ html, body {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.25, 1), background 0.14s, border-color 0.14s, box-shadow 0.14s;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.25, 1);
   position: relative;
-  will-change: transform, box-shadow;
+  contain: layout style paint;
   z-index: 1;
 }
 .channel-card:hover { background: var(--bg-hover); }
@@ -665,6 +666,7 @@ html, body {
   background: var(--focus-gradient);
   border-color: var(--focus-border);
   box-shadow: var(--focus-glow);
+  will-change: transform;
   z-index: 5;
 }
 #view-channels[data-focus="channels"] .channel-card:not(.poster).focused .channel-logo,
@@ -1110,11 +1112,10 @@ html, body {
   position: absolute;
   inset: 0;
   z-index: 100;
-  background: rgba(0,0,0,0.85);
+  background: rgba(8, 10, 18, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(10px);
 }
 .vod-audio-menu.hidden {
   display: none;
@@ -1210,7 +1211,6 @@ html, body {
   background: linear-gradient(135deg, rgba(30,30,40,0.95), rgba(15,15,20,0.95));
   border: 2px solid rgba(255,255,255,0.15);
   border-radius: 20px;
-  backdrop-filter: blur(12px);
   box-shadow: 0 15px 40px rgba(0,0,0,0.6), inset 0 0 20px rgba(255,255,255,0.05);
   display: flex;
   flex-direction: column;
@@ -1505,7 +1505,7 @@ html, body {
   line-height: 1;
   white-space: nowrap;
   box-sizing: border-box;
-  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.12s ease;
   will-change: transform;
 }
 .info-btn .material-symbols-rounded {
@@ -1585,7 +1585,7 @@ html, body {
   font-weight: 500;
   border: 1px solid rgba(255,255,255,0.1);
   color: var(--text-sec);
-  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.25, 1), background 0.14s, color 0.14s, border-color 0.14s, box-shadow 0.14s;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.25, 1);
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -1620,7 +1620,7 @@ html, body {
   background: rgba(255,255,255,0.04);
   border-radius: var(--radius-md);
   border: 1px solid rgba(255,255,255,0.06);
-  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.25, 1), background 0.14s, border-color 0.14s, box-shadow 0.14s;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
 .info-vertical-list li.focused {
   border-color: var(--focus-border);

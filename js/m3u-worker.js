@@ -7,10 +7,8 @@ self.onmessage = function(e) {
 
   try {
     const channels = parseM3U(content, jobId);
-    // Zero-Copy Transfer: Use ArrayBuffer to avoid deep cloning large arrays in memory
-    const str = JSON.stringify(channels);
-    const buffer = new TextEncoder().encode(str).buffer;
-    self.postMessage({ channelsBuffer: buffer, jobId }, [buffer]);
+    // Structured Clone directo: evita JSON.stringify + TextEncoder/TextDecoder + JSON.parse en el hilo principal
+    self.postMessage({ channels, jobId });
   } catch (error) {
     self.postMessage({ error: error.message, jobId });
   }

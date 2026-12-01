@@ -60,13 +60,20 @@ export const VirtualList = (() => {
         };
         
         loader.onload = () => {
-          if (gen === generation && imgEl.dataset.targetSrc === src) {
-            imgEl.src = src;
-            imgEl.style.display = '';
-            const el = imgEl.closest ? imgEl.closest('.channel-card') : null;
-            if (el) _hideMediaFallback(el);
+          const applyLoaded = () => {
+            if (gen === generation && imgEl.dataset.targetSrc === src) {
+              imgEl.src = src;
+              imgEl.style.display = '';
+              const el = imgEl.closest ? imgEl.closest('.channel-card') : null;
+              if (el) _hideMediaFallback(el);
+            }
+            finish();
+          };
+          if (typeof loader.decode === 'function') {
+            loader.decode().then(applyLoaded, applyLoaded);
+          } else {
+            applyLoaded();
           }
-          finish();
         };
         loader.onerror = () => {
           if (gen === generation && imgEl.dataset.targetSrc === src) {
@@ -205,8 +212,8 @@ export const VirtualList = (() => {
       return;
     }
     _focusedIdx = Math.max(0, Math.min(_items.length - 1, idx));
-    _focus(_focusedIdx);
     _scrollToVisible(_focusedIdx);
+    _focus(_focusedIdx);
     if (_onFocusChange) _onFocusChange(_items[_focusedIdx]);
   }
 
@@ -276,10 +283,6 @@ export const VirtualList = (() => {
   }
 
   function _queueLogo(img, src, idx) {
-    if (_layout === 'poster') {
-      _applyDirectLogo(img, src);
-      return;
-    }
     ImageQueue.add(img, src, _getLogoPriority(idx));
   }
 
@@ -351,7 +354,6 @@ export const VirtualList = (() => {
   }
 
   function _shouldDeferLogos() {
-    if (_layout === 'poster') return false;
     return _scrolling || performance.now() < _suppressLogosUntil;
   }
 
@@ -437,6 +439,10 @@ export const VirtualList = (() => {
         }
       } else {
         el = document.createElement('div');
+        el.className = 'channel-card';
+        el.style.position = 'absolute';
+        el.style.top = '0';
+        el.style.left = '0';
         // Pre-build structure ONLY once per new node
         el.innerHTML = '<span class="fav-badge material-symbols-rounded" style="display:none">favorite</span><img class="channel-logo" style="display:none" loading="lazy" decoding="async"><span class="channel-logo-fallback material-symbols-rounded" style="display:none">tv</span><div class="channel-info"><div class="channel-name"></div></div>';
         _ensureRefs(el);
@@ -477,10 +483,12 @@ export const VirtualList = (() => {
             continue;
           }
           // Route through ImageQueue so broken/stale images are retried properly
-          if (_layout === 'poster') _applyDirectLogo(img, src);
-          else if (_needsLogoRetry(img, src)) _queueLogo(img, src, i);
-          if (_needsLogoRetry(img, src)) _showLoadingFallback(el);
-          else _showMediaImage(img, el);
+          if (_needsLogoRetry(img, src)) {
+            _queueLogo(img, src, i);
+            _showLoadingFallback(el);
+          } else {
+            _showMediaImage(img, el);
+          }
         } else {
           img.removeAttribute('src');
           img.dataset.targetSrc = '';
@@ -502,8 +510,18 @@ export const VirtualList = (() => {
     const y   = PADDING + row * (ITEM_H + ITEM_GAP);
     const x   = PADDING + col * (_colW + ITEM_GAP);
 
-    el.className   = 'channel-card' + (_layout === 'poster' ? ' poster' : '') + (i === _focusedIdx && _showFocusClass ? ' focused' : '') + (i === _selectedIdx ? ' selected' : '');
-    el.style.cssText = `position:absolute;top:0;left:0;transform:translate3d(${x}px,${y}px,0);width:${_colW}px;height:${ITEM_H}px;`;
+    el.classList.toggle('poster', _layout === 'poster');
+    el.classList.toggle('focused', i === _focusedIdx && _showFocusClass);
+    el.classList.toggle('selected', i === _selectedIdx);
+    el.style.transform = `translate3d(${x}px,${y}px,0)`;
+    if (el._w !== _colW) {
+      el.style.width = `${_colW}px`;
+      el._w = _colW;
+    }
+    if (el._h !== ITEM_H) {
+      el.style.height = `${ITEM_H}px`;
+      el._h = ITEM_H;
+    }
     el.dataset.idx = i;
     el.dataset.mediaType = ch.type || (_layout === 'poster' ? 'vod' : 'tv');
 
@@ -536,13 +554,12 @@ export const VirtualList = (() => {
             _showLoadingFallback(el);
           } else {
             // Solo actualizar src si cambia para evitar parpadeos de red
-            if (_layout === 'poster') {
-              _applyDirectLogo(img, src);
-            } else if (_needsLogoRetry(img, src)) {
+            if (_needsLogoRetry(img, src)) {
               _queueLogo(img, src, i);
+              _showLoadingFallback(el);
+            } else {
+              _showMediaImage(img, el);
             }
-            if (_layout !== 'poster' && _needsLogoRetry(img, src)) _showLoadingFallback(el);
-            else _showMediaImage(img, el);
           }
         } else {
           img.removeAttribute('src');
@@ -604,20 +621,19 @@ export const VirtualList = (() => {
     if (!_container) return;
     const row = Math.floor(idx / COLS);
     const y   = row * (ITEM_H + ITEM_GAP) + PADDING;
-    const centerTarget = Math.max(0, y - Math.max(0, (_vH - ITEM_H) / 2));
+    const prevScrollTop = _scrollTop;
     if (_layout === 'poster') {
+      const centerTarget = Math.max(0, y - Math.max(0, (_vH - ITEM_H) / 2));
       _scrollTop = centerTarget;
-      if (_container) _container.scrollTop = _scrollTop;
-      return;
-    }
-    // Usar la posición cacheada evita leer .scrollTop y forzar un reflow síncrono por cada pulsación
-    if (y < _scrollTop) {
+    } else if (y < _scrollTop) {
+      // Usar la posición cacheada evita leer .scrollTop y forzar un reflow síncrono por cada pulsación
       _scrollTop = y - PADDING;
-      if (_container) _container.scrollTop = _scrollTop;
-    }
-    else if (y + ITEM_H > _scrollTop + _vH) {
+    } else if (y + ITEM_H > _scrollTop + _vH) {
       _scrollTop = y + ITEM_H - _vH + PADDING;
-      if (_container) _container.scrollTop = _scrollTop;
+    }
+    if (_scrollTop !== prevScrollTop) {
+      _container.scrollTop = _scrollTop;
+      _renderVisible();
     }
   }
 
@@ -657,8 +673,7 @@ export const VirtualList = (() => {
       const img = el._img;
       if (img && ch.logo) {
         const src = _safeStr(ch.logo);
-        if (_layout === 'poster') _applyDirectLogo(img, src);
-        else if (_needsLogoRetry(img, src)) {
+        if (_needsLogoRetry(img, src)) {
           _queueLogo(img, src, i);
           _showMediaImage(img, el);
         }

@@ -15,7 +15,7 @@ const BASE = {
   pip: { x: 1485, y: 100, width: 410, height: 231 },
   panelScale: { x: 2, y: 2 },
   key: {
-    navThrottleMs: 90,
+    navThrottleMs: 65,
     longOkMs: 600
   },
   player: {
@@ -28,18 +28,18 @@ const BASE = {
     pipAdaptiveInfo: 'STARTBITRATE=LOWEST',
     defaultAdaptiveInfo: 'STARTBITRATE=HIGHEST',
     liveAdaptiveInfo: 'STARTBITRATE=AVERAGE',
-    lowBufferSeconds: 3,
-    lowResumeBufferSeconds: 4,
+    lowBufferSeconds: 2,
+    lowResumeBufferSeconds: 3,
     highBufferSeconds: 5,
     highResumeBufferSeconds: 6,
     // AVPlay expresa estos valores en segundos, no milisegundos.
-    pipBufferSeconds: 4,
+    pipBufferSeconds: 2,
     bufferingTimeoutSeconds: 10,
     heavyBufferingTimeoutSeconds: 12,
-    pipPreviewDelayMs: 900
+    pipPreviewDelayMs: 650
   },
   virtualList: {
-    imageConcurrency: 3,
+    imageConcurrency: 4,
     logoPauseAfterNavMs: 180
   }
 };

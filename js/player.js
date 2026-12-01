@@ -151,9 +151,66 @@ export const Player = (() => {
   }
 
   // ——— PLAY (pantalla completa) ————————————————————————————
+  function _attachFullscreenListener(playSeq) {
+    webapis.avplay.setListener({
+      onbufferingstart: () => { if (playSeq === _playSeq) { _onBufferingStart(); } },
+      onbufferingcomplete: () => { if (playSeq === _playSeq) { _onBufferingComplete(); } },
+      oncurrentplaytime: () => {
+        if (playSeq === _playSeq && _state === 'BUFFERING') {
+          _clearTimer('bufferStall');
+          _setState('PLAYING');
+          _retryCount = 0;
+          if (_mode === 'FULLSCREEN') _showVideoLayerAfterLayout();
+        }
+      },
+      onevent: (type) => {
+        if (playSeq !== _playSeq) return;
+        if (type === 'PLAYER_MSG_END_OF_STREAM') handleStreamEnd();
+        if (type === 'PLAYER_MSG_BITRATE_CHANGE' || type === 'PLAYER_MSG_RESOLUTION_CHANGED') {
+          if (_state === 'BUFFERING') {
+            _clearTimer('bufferStall');
+            _setState('PLAYING');
+            if (_mode === 'FULLSCREEN') _showVideoLayerAfterLayout();
+          }
+          // Tizen a veces no escala el video si la resolución cambia al vuelo (HLS)
+          if (type === 'PLAYER_MSG_RESOLUTION_CHANGED') _applyDisplayRect();
+        }
+      },
+      onerror: (err) => { if (playSeq === _playSeq) _onError(err); },
+      onerrormsg: (err, message) => { if (playSeq === _playSeq) _onError(`${err}: ${message}`); },
+      ondrmevent: () => { },
+      onstreamcompleted: () => { if (playSeq === _playSeq) handleStreamEnd(); },
+    });
+  }
+
   function play(ch) {
     if (!ch || !ch.url) return;
-        if (_current && _current.id !== ch.id) _retryCount = 0;
+    if (_current && _current.id !== ch.id) _retryCount = 0;
+
+    // Promoción instantánea PiP → Fullscreen si el mismo canal ya está sonando en PiP
+    if (_mode === 'PIP' && _current && _current.id === ch.id && ch.type !== 'vod' && ch.type !== 'series' && typeof webapis !== 'undefined') {
+      let avState = 'NONE';
+      try { avState = webapis.avplay.getState(); } catch (e) { }
+      if (avState === 'PLAYING' || avState === 'READY' || avState === 'PAUSED') {
+        _pipSeq++;
+        _clearTimers(['preview', 'pipDelay']);
+        const playSeq = ++_playSeq;
+        _current = ch;
+        try { _attachFullscreenListener(playSeq); } catch (e) { }
+        if (avState === 'PAUSED' || avState === 'READY') {
+          try { webapis.avplay.play(); } catch (e) { }
+        }
+        expandToFullscreen();
+        Router.showView('player');
+        if (typeof PlayerOSD !== 'undefined') PlayerOSD.show(_current);
+        const errEl = document.getElementById('player-error');
+        if (errEl) errEl.classList.add('hidden');
+        _setState(avState === 'PLAYING' ? 'PLAYING' : 'BUFFERING');
+        _showVideoLayerAfterLayout();
+        return;
+      }
+    }
+
     _clearTimer('preview');
     _safeStop();
     const playSeq = ++_playSeq;
@@ -207,35 +264,7 @@ export const Player = (() => {
           }
         };
 
-        webapis.avplay.setListener({
-          onbufferingstart: () => { if (playSeq === _playSeq) {  _onBufferingStart(); } },
-          onbufferingcomplete: () => { if (playSeq === _playSeq) {  _onBufferingComplete(); } },
-          oncurrentplaytime: () => {
-            if (playSeq === _playSeq && _state === 'BUFFERING') {
-              _clearTimer('bufferStall');
-              _setState('PLAYING');
-              _retryCount = 0;
-              if (_mode === 'FULLSCREEN') _showVideoLayerAfterLayout();
-            }
-          },
-          onevent: (type) => {
-            if (playSeq !== _playSeq) return;
-            if (type === 'PLAYER_MSG_END_OF_STREAM') handleStreamEnd();
-            if (type === 'PLAYER_MSG_BITRATE_CHANGE' || type === 'PLAYER_MSG_RESOLUTION_CHANGED') {
-              if (_state === 'BUFFERING') {
-                _clearTimer('bufferStall');
-                _setState('PLAYING');
-                if (_mode === 'FULLSCREEN') _showVideoLayerAfterLayout();
-              }
-              // Tizen a veces no escala el video si la resolución cambia al vuelo (HLS)
-              if (type === 'PLAYER_MSG_RESOLUTION_CHANGED') _applyDisplayRect();
-            }
-          },
-          onerror: (err) => { if (playSeq === _playSeq) _onError(err); },
-          onerrormsg: (err, message) => { if (playSeq === _playSeq) _onError(`${err}: ${message}`); },
-          ondrmevent: () => { },
-          onstreamcompleted: () => { if (playSeq === _playSeq) handleStreamEnd(); },
-        });
+        _attachFullscreenListener(playSeq);
 
         webapis.avplay.prepareAsync(
           () => {
