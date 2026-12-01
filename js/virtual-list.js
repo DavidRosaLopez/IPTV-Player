@@ -88,7 +88,7 @@ export const VirtualList = (() => {
     };
     return {
       add: (imgEl, src, priority = 0) => {
-        if (imgEl.dataset.targetSrc === src && Number(imgEl.dataset.logoPriority || 0) >= priority) return;
+        if (imgEl.dataset.targetSrc === src && (imgEl.dataset.logoLoaded === '1' || (Number(imgEl.dataset.logoGen || 0) === generation && Number(imgEl.dataset.logoPriority || 0) >= priority))) return;
         
         imgEl.dataset.targetSrc = src;
         imgEl.dataset.logoPriority = String(priority);
