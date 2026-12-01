@@ -63,6 +63,7 @@ export const VirtualList = (() => {
           const applyLoaded = () => {
             if (gen === generation && imgEl.dataset.targetSrc === src) {
               imgEl.src = src;
+              imgEl.dataset.logoLoaded = '1';
               imgEl.style.display = '';
               const el = imgEl.closest ? imgEl.closest('.channel-card') : null;
               if (el) _hideMediaFallback(el);
@@ -243,7 +244,6 @@ export const VirtualList = (() => {
   }
 
   function move(dir) {
-    _suspendLogoLoading(DeviceProfile.virtualList.logoPauseAfterNavMs);
     let next = _focusedIdx;
     const col = _focusedIdx % COLS;
     if (dir === 'down')  next = Math.min(_items.length - 1, _focusedIdx + COLS);
@@ -287,7 +287,7 @@ export const VirtualList = (() => {
   }
 
   function _needsLogoRetry(img, src) {
-    return !img || !src || Number(img.dataset.logoGen || 0) !== ImageQueue.getGeneration() || img.dataset.targetSrc !== src;
+    return !img || !src || img.dataset.targetSrc !== src || img.dataset.logoLoaded !== '1';
   }
 
   function _applyDirectLogo(img, src) {
@@ -329,6 +329,7 @@ export const VirtualList = (() => {
     if (!el) return;
     _setFallbackIcon(el);
     img.dataset.targetSrc = '';
+    img.dataset.logoLoaded = '';
     img.dataset.logoPriority = '';
     img.removeAttribute('src');
     img.src = '';
@@ -417,7 +418,6 @@ export const VirtualList = (() => {
 
     for (let i = startIdx; i <= endIdx; i++) {
       if (_domCache[i]) {
-        _updateCard(_domCache[i], i);
         continue;
       }
       
@@ -431,6 +431,7 @@ export const VirtualList = (() => {
         const recycledImg = el._img;
         if (recycledImg) {
           recycledImg.dataset.targetSrc = '';
+          recycledImg.dataset.logoLoaded = '';
           recycledImg.dataset.logoPriority = '';
           recycledImg.dataset.logoGen = '';
           recycledImg.loading = _layout === 'poster' ? 'eager' : 'lazy';
@@ -546,12 +547,14 @@ export const VirtualList = (() => {
             return el;
           }
           if (_shouldDeferLogos()) {
-            // Mientras hace scroll, usar una imagen transparente para evitar congestión de red
-            // Limpiar targetSrc para que _updateVisibleLogos lo re-encole al parar el scroll
-            img.dataset.targetSrc = '';
-            img.dataset.logoPriority = '';
-            img.dataset.logoGen = '';
-            _showLoadingFallback(el);
+            // Mientras hace scroll, diferir solo si la imagen aún no estaba cargada
+            if (_needsLogoRetry(img, src)) {
+              img.dataset.targetSrc = '';
+              img.dataset.logoLoaded = '';
+              img.dataset.logoPriority = '';
+              img.dataset.logoGen = '';
+              _showLoadingFallback(el);
+            }
           } else {
             // Solo actualizar src si cambia para evitar parpadeos de red
             if (_needsLogoRetry(img, src)) {
@@ -632,6 +635,7 @@ export const VirtualList = (() => {
       _scrollTop = y + ITEM_H - _vH + PADDING;
     }
     if (_scrollTop !== prevScrollTop) {
+      _suspendLogoLoading(DeviceProfile.virtualList.logoPauseAfterNavMs);
       _container.scrollTop = _scrollTop;
       _renderVisible();
     }
@@ -675,7 +679,6 @@ export const VirtualList = (() => {
         const src = _safeStr(ch.logo);
         if (_needsLogoRetry(img, src)) {
           _queueLogo(img, src, i);
-          _showMediaImage(img, el);
         }
       }
     }
