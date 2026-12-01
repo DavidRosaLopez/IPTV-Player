@@ -267,6 +267,7 @@ export const Player = (() => {
           () => {
             if (playSeq !== _playSeq) return;
             try {
+              _applyDisplayRect();
               webapis.avplay.play();
                             // Mostrar la capa de vídeo al arrancar el stream para evitar pantalla negra
               // si el stream no emite eventos de buffering convencionales (común en directos MPEG-TS)
@@ -293,7 +294,7 @@ export const Player = (() => {
         console.error('AVPlay open error', e);
         _onError('OPEN_FAILED');
       }
-    }, 150);
+    }, 200);
   }
 
   function _applyDisplayRect() {
@@ -510,7 +511,7 @@ export const Player = (() => {
         _showVideoLayerAfterLayout();
         _hidePip();
       }
-    }, 150);
+    }, 200);
   }
 
   // ——— SAFE STOP ————————————————————————————————————————

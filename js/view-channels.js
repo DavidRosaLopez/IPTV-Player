@@ -607,13 +607,6 @@ export const ViewChannels = (() => {
       return;
     }
 
-    if (typeof Player !== 'undefined' && Player.getMode() === 'PIP' && Player.getCurrent()?.id === ch.id) {
-      Player.expandToFullscreen();
-      Router.showView('player');
-      document.getElementById('view-player').focus();
-      return;
-    }
-
     Router.showView('player');
     document.getElementById('view-player').focus();
     Player.play(ch);

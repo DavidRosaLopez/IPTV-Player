@@ -28,12 +28,12 @@ const BASE = {
     pipAdaptiveInfo: 'STARTBITRATE=LOWEST',
     defaultAdaptiveInfo: 'STARTBITRATE=HIGHEST',
     liveAdaptiveInfo: 'STARTBITRATE=AVERAGE',
-    lowBufferSeconds: 2,
-    lowResumeBufferSeconds: 3,
+    lowBufferSeconds: 3,
+    lowResumeBufferSeconds: 4,
     highBufferSeconds: 5,
     highResumeBufferSeconds: 6,
     // AVPlay expresa estos valores en segundos, no milisegundos.
-    pipBufferSeconds: 2,
+    pipBufferSeconds: 3,
     bufferingTimeoutSeconds: 10,
     heavyBufferingTimeoutSeconds: 12,
     pipPreviewDelayMs: 650
