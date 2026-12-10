@@ -169,8 +169,13 @@ export async function loadXtream(server, user, pass, onProgress, signal) {
 export async function loadVod(server, user, pass, onProgress, signal) {
   const base = `${server}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
   if (onProgress) onProgress(10);
-  const streams = await _fetchJson(`${base}&action=get_vod_streams`, signal, false);
+  const [streams, cats] = await Promise.all([
+    _fetchJson(`${base}&action=get_vod_streams`, signal, false),
+    _fetchJson(`${base}&action=get_vod_categories`, signal, false),
+  ]);
   if (onProgress) onProgress(80);
+  const catMap = {};
+  _toArray(cats).forEach(c => { catMap[c.category_id] = c.category_name; });
   const movies = _toArray(streams).map(s => {
     const meta = _detectStreamMeta(s.name, s.container_extension, s.stream_type);
     return {
@@ -178,7 +183,7 @@ export async function loadVod(server, user, pass, onProgress, signal) {
       name: s.name?.trim() || '',
       _search: _normalize(s.name),
       logo: _normalizeMediaUrl(server, s.stream_icon),
-      group: '__all__',
+      group: catMap[s.category_id] || 'Sin categoría',
       countryCode: 'ALL',
       url: `${server}/movie/${encodeURIComponent(user)}/${encodeURIComponent(pass)}/${s.stream_id}.${s.container_extension || 'mp4'}`,
       streamId: s.stream_id,
@@ -193,8 +198,13 @@ export async function loadVod(server, user, pass, onProgress, signal) {
 export async function loadSeries(server, user, pass, onProgress, signal) {
   const base = `${server}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
   if (onProgress) onProgress(10);
-  const seriesList = await _fetchJson(`${base}&action=get_series`, signal, false);
+  const [seriesList, cats] = await Promise.all([
+    _fetchJson(`${base}&action=get_series`, signal, false),
+    _fetchJson(`${base}&action=get_series_categories`, signal, false),
+  ]);
   if (onProgress) onProgress(80);
+  const catMap = {};
+  _toArray(cats).forEach(c => { catMap[c.category_id] = c.category_name; });
   const series = _toArray(seriesList).map(s => {
     const meta2 = _detectStreamMeta(s.name, s.container_extension, s.stream_type);
     return {
@@ -202,7 +212,7 @@ export async function loadSeries(server, user, pass, onProgress, signal) {
       name: s.name?.trim() || '',
       _search: _normalize(s.name),
       logo: _normalizeMediaUrl(server, s.cover || s.stream_icon),
-      group: '__all__',
+      group: catMap[s.category_id] || 'Sin categoría',
       countryCode: 'ALL',
       streamId: s.series_id,
       type: 'series',

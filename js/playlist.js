@@ -147,8 +147,20 @@ export const Playlist = (() => {
 
     if (tabId === 'vod' || tabId === 'series') {
       const staticGroups = _groupsForTab(tabId);
-      cache.set(cacheKey, staticGroups);
-      return staticGroups;
+      const list = getVisibleChannels(channels, countryCode);
+      const seen = new Set();
+      const dynamicGroups = [];
+      for (const ch of list) {
+        const group = ch.group && ch.group !== '__all__' ? ch.group : 'Sin categoría';
+        if (!seen.has(group)) {
+          seen.add(group);
+          dynamicGroups.push({ id: group, name: group });
+        }
+      }
+      const groups = [...staticGroups, ...dynamicGroups];
+      cache.set(cacheKey, groups);
+      return groups;
+    }
 
       const list = getVisibleChannels(channels, countryCode);
       const seen = new Map();
