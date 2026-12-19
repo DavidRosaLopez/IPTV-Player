@@ -36,11 +36,21 @@ export const VodOSD = (() => {
     _focusState = 'default';
     document.getElementById('vod-title').textContent = currentCh.name || 'Sin título';
     
+    const btnRestart = document.getElementById('btn-vod-restart');
     const btnAudio = document.getElementById('btn-vod-audio');
     const btnSubs = document.getElementById('btn-vod-subs');
     const btnNext = document.getElementById('btn-vod-next');
     
-    _visibleBtns = ['btn-vod-audio'];
+    _visibleBtns = [];
+    if (btnRestart) {
+      btnRestart.classList.remove('focused');
+      btnRestart.onclick = () => {
+        if (_player && _player.seekTo) _player.seekTo(0);
+        hide();
+      };
+      _visibleBtns.push('btn-vod-restart');
+    }
+    _visibleBtns.push('btn-vod-audio');
     
     if (btnAudio) btnAudio.classList.remove('focused');
     if (btnSubs) {
@@ -212,7 +222,10 @@ export const VodOSD = (() => {
       }
       if (key === 'ENTER') {
         const activeId = _visibleBtns[_btnIdx];
-        if (activeId === 'btn-vod-audio') {
+        if (activeId === 'btn-vod-restart') {
+           if (_player && _player.seekTo) _player.seekTo(0);
+           hide();
+        } else if (activeId === 'btn-vod-audio') {
            _openAudioMenu();
         } else if (activeId === 'btn-vod-subs') {
            _openSubsMenu();
