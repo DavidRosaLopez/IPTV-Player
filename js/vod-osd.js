@@ -484,9 +484,14 @@ export const VodOSD = (() => {
     });
   }
 
+  const _elCache = {};
+  function _dom(id) {
+    return _elCache[id] || (_elCache[id] = document.getElementById(id));
+  }
+
   let _playStateTimer = null;
   function showPlayState(isPlaying) {
-    const el = document.getElementById('vod-play-state-icon');
+    const el = _dom('vod-play-state-icon');
     if (!el) return;
     const icon = el.querySelector('.material-symbols-rounded');
     if (icon) icon.textContent = isPlaying ? 'play_arrow' : 'pause';
@@ -500,21 +505,21 @@ export const VodOSD = (() => {
 
   let _restartConfirmIdx = 0;
   function _updateRestartConfirmFocus() {
-    const cancelBtn = document.getElementById('btn-vod-restart-cancel');
-    const okBtn = document.getElementById('btn-vod-restart-ok');
+    const cancelBtn = _dom('btn-vod-restart-cancel');
+    const okBtn = _dom('btn-vod-restart-ok');
     if (cancelBtn) cancelBtn.classList.toggle('focused', _restartConfirmIdx === 0);
     if (okBtn) okBtn.classList.toggle('focused', _restartConfirmIdx === 1);
   }
 
   function _openRestartConfirm() {
-    const modal = document.getElementById('vod-restart-confirm');
+    const modal = _dom('vod-restart-confirm');
     if (!modal) return;
     _focusState = 'restart-confirm';
     _restartConfirmIdx = 0;
     modal.classList.remove('hidden');
     _updateRestartConfirmFocus();
-    const cancelBtn = document.getElementById('btn-vod-restart-cancel');
-    const okBtn = document.getElementById('btn-vod-restart-ok');
+    const cancelBtn = _dom('btn-vod-restart-cancel');
+    const okBtn = _dom('btn-vod-restart-ok');
     if (cancelBtn) cancelBtn.onclick = () => _closeRestartConfirm();
     if (okBtn) okBtn.onclick = () => {
       if (_player && _player.seekTo) _player.seekTo(0);
@@ -524,7 +529,7 @@ export const VodOSD = (() => {
   }
 
   function _closeRestartConfirm() {
-    const modal = document.getElementById('vod-restart-confirm');
+    const modal = _dom('vod-restart-confirm');
     if (modal) modal.classList.add('hidden');
     _focusState = 'btn-audio';
     _updateBtnFocus();
