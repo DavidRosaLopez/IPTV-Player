@@ -201,6 +201,22 @@
         <div class="vod-osd-top">
           <h2 id="vod-title" class="vod-title">Cargando...</h2>
         </div>
+
+        <div id="vod-play-state-icon" class="vod-play-state-icon hidden">
+          <span class="material-symbols-rounded">pause</span>
+        </div>
+
+        <div id="vod-restart-confirm" class="vod-confirm-overlay hidden">
+          <div class="vod-confirm-box">
+            <span class="material-symbols-rounded vod-confirm-icon">replay</span>
+            <h3>¿Reiniciar reproducción?</h3>
+            <p>Se volverá al inicio del vídeo.</p>
+            <div class="vod-confirm-actions">
+              <button id="btn-vod-restart-cancel" class="vod-btn">Cancelar</button>
+              <button id="btn-vod-restart-ok" class="vod-btn vod-btn-primary">Reiniciar</button>
+            </div>
+          </div>
+        </div>
         
         <div class="vod-osd-bottom">
           <div class="vod-controls-row">

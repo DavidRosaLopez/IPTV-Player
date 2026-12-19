@@ -44,10 +44,7 @@ export const VodOSD = (() => {
     _visibleBtns = [];
     if (btnRestart) {
       btnRestart.classList.remove('focused');
-      btnRestart.onclick = () => {
-        if (_player && _player.seekTo) _player.seekTo(0);
-        hide();
-      };
+      btnRestart.onclick = () => _openRestartConfirm();
       _visibleBtns.push('btn-vod-restart');
     }
     _visibleBtns.push('btn-vod-audio');
@@ -223,8 +220,7 @@ export const VodOSD = (() => {
       if (key === 'ENTER') {
         const activeId = _visibleBtns[_btnIdx];
         if (activeId === 'btn-vod-restart') {
-           if (_player && _player.seekTo) _player.seekTo(0);
-           hide();
+           _openRestartConfirm();
         } else if (activeId === 'btn-vod-audio') {
            _openAudioMenu();
         } else if (activeId === 'btn-vod-subs') {
@@ -237,6 +233,29 @@ export const VodOSD = (() => {
       }
       if (key === 'BACK') {
         hide();
+        return true;
+      }
+      return true;
+    }
+
+    if (_focusState === 'restart-confirm') {
+      if (key === 'LEFT' || key === 'RIGHT') {
+        _restartConfirmIdx = _restartConfirmIdx === 0 ? 1 : 0;
+        _updateRestartConfirmFocus();
+        return true;
+      }
+      if (key === 'ENTER') {
+        if (_restartConfirmIdx === 1) {
+          if (_player && _player.seekTo) _player.seekTo(0);
+          _closeRestartConfirm();
+          hide();
+        } else {
+          _closeRestartConfirm();
+        }
+        return true;
+      }
+      if (key === 'BACK') {
+        _closeRestartConfirm();
         return true;
       }
       return true;
@@ -465,9 +484,55 @@ export const VodOSD = (() => {
     });
   }
 
+  let _playStateTimer = null;
+  function showPlayState(isPlaying) {
+    const el = document.getElementById('vod-play-state-icon');
+    if (!el) return;
+    const icon = el.querySelector('.material-symbols-rounded');
+    if (icon) icon.textContent = isPlaying ? 'play_arrow' : 'pause';
+    el.classList.remove('hidden');
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+    if (_playStateTimer) clearTimeout(_playStateTimer);
+    _playStateTimer = setTimeout(() => el.classList.add('hidden'), 900);
+  }
+
+  let _restartConfirmIdx = 0;
+  function _updateRestartConfirmFocus() {
+    const cancelBtn = document.getElementById('btn-vod-restart-cancel');
+    const okBtn = document.getElementById('btn-vod-restart-ok');
+    if (cancelBtn) cancelBtn.classList.toggle('focused', _restartConfirmIdx === 0);
+    if (okBtn) okBtn.classList.toggle('focused', _restartConfirmIdx === 1);
+  }
+
+  function _openRestartConfirm() {
+    const modal = document.getElementById('vod-restart-confirm');
+    if (!modal) return;
+    _focusState = 'restart-confirm';
+    _restartConfirmIdx = 0;
+    modal.classList.remove('hidden');
+    _updateRestartConfirmFocus();
+    const cancelBtn = document.getElementById('btn-vod-restart-cancel');
+    const okBtn = document.getElementById('btn-vod-restart-ok');
+    if (cancelBtn) cancelBtn.onclick = () => _closeRestartConfirm();
+    if (okBtn) okBtn.onclick = () => {
+      if (_player && _player.seekTo) _player.seekTo(0);
+      _closeRestartConfirm();
+      hide();
+    };
+  }
+
+  function _closeRestartConfirm() {
+    const modal = document.getElementById('vod-restart-confirm');
+    if (modal) modal.classList.add('hidden');
+    _focusState = 'btn-audio';
+    _updateBtnFocus();
+  }
+
   function isVisible() {
     return _isVisible;
   }
 
-  return { configure, show, hide, toggle, handleKey, isVisible };
+  return { configure, show, hide, toggle, handleKey, isVisible, showPlayState };
 })();

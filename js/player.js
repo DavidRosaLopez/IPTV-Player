@@ -859,9 +859,17 @@ export const Player = (() => {
   }
   function togglePlayPause() {
     if (_state === 'PLAYING') {
-      try { webapis.avplay.pause(); _setState('PAUSED'); } catch (e) { }
+      try {
+        webapis.avplay.pause();
+        _setState('PAUSED');
+        if (typeof VodOSD !== 'undefined' && VodOSD.showPlayState) VodOSD.showPlayState(false);
+      } catch (e) { }
     } else if (_state === 'PAUSED') {
-      try { webapis.avplay.play(); _setState('PLAYING'); } catch (e) { }
+      try {
+        webapis.avplay.play();
+        _setState('PLAYING');
+        if (typeof VodOSD !== 'undefined' && VodOSD.showPlayState) VodOSD.showPlayState(true);
+      } catch (e) { }
     }
   }
   function seekTo(ms) {
