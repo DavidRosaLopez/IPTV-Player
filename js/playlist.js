@@ -74,13 +74,6 @@ export const Playlist = (() => {
     return 50;
   }
 
-  function _recencyKey(ch) {
-    if (!ch) return 0;
-    if (Number.isFinite(ch._added) && ch._added > 0) return ch._added;
-    if (Number.isFinite(ch._year) && ch._year > 0) return ch._year;
-    return 0;
-  }
-
   let _groupIndex = new Map();
   let _indexedChannels = null;
   let _groupCache = new WeakMap();
