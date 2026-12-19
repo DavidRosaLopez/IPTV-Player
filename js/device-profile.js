@@ -30,12 +30,12 @@ const BASE = {
     liveAdaptiveInfo: 'STARTBITRATE=AVERAGE',
     lowBufferSeconds: 3,
     lowResumeBufferSeconds: 4,
-    highBufferSeconds: 5,
-    highResumeBufferSeconds: 6,
+    highBufferSeconds: 12,
+    highResumeBufferSeconds: 15,
     // AVPlay expresa estos valores en segundos, no milisegundos.
     pipBufferSeconds: 3,
     bufferingTimeoutSeconds: 10,
-    heavyBufferingTimeoutSeconds: 12,
+    heavyBufferingTimeoutSeconds: 20,
     pipPreviewDelayMs: 650
   },
   virtualList: {
