@@ -1744,6 +1744,11 @@ html, body {
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); }
 }
 
+.vod-play-state-icon.hidden,
+.vod-confirm-overlay.hidden {
+  display: none;
+}
+
 .vod-confirm-overlay {
   position: fixed;
   inset: 0;
