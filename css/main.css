@@ -1796,6 +1796,11 @@ html, body {
   justify-content: center;
 }
 
+.vod-confirm-actions .vod-btn {
+  border-radius: 10px;
+  padding: 10px 22px;
+}
+
 .vod-btn-primary {
   background: var(--accent, #e50914);
   border-color: var(--accent, #e50914);
